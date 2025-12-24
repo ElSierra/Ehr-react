@@ -1,4 +1,13 @@
-import { useState } from "react";
+import {
+  BarChart3,
+  CheckCircle2,
+  ClipboardList,
+  Lock,
+  Pill,
+  User,
+  XCircle,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { AuditTrail } from "@/components/audit/AuditTrail";
 import { EncounterForm } from "@/components/encounters/EncounterForm";
@@ -20,13 +29,16 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import { usePermission } from "@/hooks/usePermission";
+import type { Role } from "@/lib/permissions";
 import { useCurrentUser, useLogout } from "@/lib/queries";
 
 function DashboardContent() {
   const navigate = useNavigate();
-  const { data: user, isLoading, error } = useCurrentUser();
+  const { data, isLoading, error } = useCurrentUser();
+  console.log("🚀 ~ DashboardContent ~ data:", data?.data.email);
+
   const logoutMutation = useLogout();
-  const { user: authUser } = useAuth();
+  const { user: authUser, login } = useAuth();
   const { hasPermission, getUserPermissions } = usePermission();
   const [activeTab, setActiveTab] = useState<
     "overview" | "patients" | "encounters" | "prescriptions" | "audit"
@@ -40,6 +52,17 @@ function DashboardContent() {
     });
   };
 
+  useEffect(() => {
+    if (data?.data && (!authUser || authUser.id !== data.data.id)) {
+      login({
+        id: data.data.id,
+        name: data?.data?.email.split("@")[0],
+        email: data.data.email,
+        role: data.data.role as Role,
+      });
+    }
+  }, [data, login, authUser]);
+
   if (isLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -48,13 +71,12 @@ function DashboardContent() {
     );
   }
 
- 
   const permissions = getUserPermissions();
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b">
+
+      <div className="bg-white border-b sticky w-full top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-8 py-4">
           <div className="flex justify-between items-center">
             <div>
@@ -81,7 +103,7 @@ function DashboardContent() {
       </div>
 
       <div className="max-w-7xl mx-auto px-8 py-8">
-        {/* Navigation Tabs */}
+  
         <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
           <Button
             variant={activeTab === "overview" ? "default" : "outline"}
@@ -123,11 +145,11 @@ function DashboardContent() {
           </Button>
         </div>
 
-        {/* Content Area */}
+
         <div className="space-y-6">
           {activeTab === "overview" && (
             <>
-              {/* Role & Permissions Card */}
+         
               <Card>
                 <CardHeader>
                   <CardTitle>Your Role & Permissions</CardTitle>
@@ -183,34 +205,14 @@ function DashboardContent() {
                         <CardContent>
                           {hasPermission("patients:create") ? (
                             <div className="flex items-center text-green-600">
-                              <svg
-                                className="w-5 h-5 mr-2"
-                                fill="currentColor"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
+                              <CheckCircle2 className="w-5 h-5 mr-2" />
                               <span className="text-sm font-medium">
                                 Allowed
                               </span>
                             </div>
                           ) : (
                             <div className="flex items-center text-gray-400">
-                              <svg
-                                className="w-5 h-5 mr-2"
-                                fill="currentColor"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
+                              <XCircle className="w-5 h-5 mr-2" />
                               <span className="text-sm font-medium">
                                 Restricted
                               </span>
@@ -234,34 +236,14 @@ function DashboardContent() {
                         <CardContent>
                           {hasPermission("prescription:create") ? (
                             <div className="flex items-center text-green-600">
-                              <svg
-                                className="w-5 h-5 mr-2"
-                                fill="currentColor"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
+                              <CheckCircle2 className="w-5 h-5 mr-2" />
                               <span className="text-sm font-medium">
                                 Allowed
                               </span>
                             </div>
                           ) : (
                             <div className="flex items-center text-gray-400">
-                              <svg
-                                className="w-5 h-5 mr-2"
-                                fill="currentColor"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
+                              <XCircle className="w-5 h-5 mr-2" />
                               <span className="text-sm font-medium">
                                 Restricted
                               </span>
@@ -285,34 +267,14 @@ function DashboardContent() {
                         <CardContent>
                           {hasPermission("prescription:view") ? (
                             <div className="flex items-center text-green-600">
-                              <svg
-                                className="w-5 h-5 mr-2"
-                                fill="currentColor"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
+                              <CheckCircle2 className="w-5 h-5 mr-2" />
                               <span className="text-sm font-medium">
                                 Allowed
                               </span>
                             </div>
                           ) : (
                             <div className="flex items-center text-gray-400">
-                              <svg
-                                className="w-5 h-5 mr-2"
-                                fill="currentColor"
-                                viewBox="0 0 20 20"
-                              >
-                                <path
-                                  fillRule="evenodd"
-                                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                                  clipRule="evenodd"
-                                />
-                              </svg>
+                              <XCircle className="w-5 h-5 mr-2" />
                               <span className="text-sm font-medium">
                                 Restricted
                               </span>
@@ -325,7 +287,7 @@ function DashboardContent() {
                 </CardContent>
               </Card>
 
-              {/* Quick Actions */}
+            
               <Card>
                 <CardHeader>
                   <CardTitle>Quick Actions</CardTitle>
@@ -339,7 +301,7 @@ function DashboardContent() {
                       permission="patients:create"
                       fallback={
                         <Button disabled className="w-full" variant="outline">
-                          <span className="mr-2">🔒</span>
+                          <Lock className="w-4 h-4 mr-2" />
                           Register Patient
                         </Button>
                       }
@@ -348,7 +310,7 @@ function DashboardContent() {
                         className="w-full"
                         onClick={() => setActiveTab("patients")}
                       >
-                        <span className="mr-2">👤</span>
+                        <User className="w-4 h-4 mr-2" />
                         Register Patient
                       </Button>
                     </PermissionGuard>
@@ -357,7 +319,7 @@ function DashboardContent() {
                       permission="encounters:create"
                       fallback={
                         <Button disabled className="w-full" variant="outline">
-                          <span className="mr-2">🔒</span>
+                          <Lock className="w-4 h-4 mr-2" />
                           New Encounter
                         </Button>
                       }
@@ -366,7 +328,7 @@ function DashboardContent() {
                         className="w-full"
                         onClick={() => setActiveTab("encounters")}
                       >
-                        <span className="mr-2">📋</span>
+                        <ClipboardList className="w-4 h-4 mr-2" />
                         New Encounter
                       </Button>
                     </PermissionGuard>
@@ -375,7 +337,7 @@ function DashboardContent() {
                       permission="prescription:create"
                       fallback={
                         <Button disabled className="w-full" variant="outline">
-                          <span className="mr-2">🔒</span>
+                          <Lock className="w-4 h-4 mr-2" />
                           New Prescription
                         </Button>
                       }
@@ -384,7 +346,7 @@ function DashboardContent() {
                         className="w-full"
                         onClick={() => setActiveTab("prescriptions")}
                       >
-                        <span className="mr-2">💊</span>
+                        <Pill className="w-4 h-4 mr-2" />
                         New Prescription
                       </Button>
                     </PermissionGuard>
@@ -394,71 +356,14 @@ function DashboardContent() {
                       variant="outline"
                       onClick={() => setActiveTab("audit")}
                     >
-                      <span className="mr-2">📊</span>
+                      <BarChart3 className="w-4 h-4 mr-2" />
                       View Audit Log
                     </Button>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Role Switcher Demo */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Demo: Switch Role</CardTitle>
-                  <CardDescription>
-                    Test different permission levels (demo only)
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        const { login } = useAuth();
-                        login({
-                          id: "1",
-                          name: "Dr. Smith",
-                          email: "smith@hospital.com",
-                          role: "doctor",
-                        });
-                        window.location.reload();
-                      }}
-                    >
-                      Switch to Doctor
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        const { login } = useAuth();
-                        login({
-                          id: "2",
-                          name: "Nurse Johnson",
-                          email: "nurse@hospital.com",
-                          role: "nurse",
-                        });
-                        window.location.reload();
-                      }}
-                    >
-                      Switch to Nurse
-                    </Button>
-                    <Button
-                      variant="outline"
-                      onClick={() => {
-                        const { login } = useAuth();
-                        login({
-                          id: "3",
-                          name: "Admin User",
-                          email: "admin@hospital.com",
-                          role: "admin",
-                        });
-                        window.location.reload();
-                      }}
-                    >
-                      Switch to Admin
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+           
             </>
           )}
 

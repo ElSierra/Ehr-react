@@ -1,12 +1,21 @@
+import { User } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/date-picker";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 interface PatientBasicInfoProps {
   formData: {
-    firstName: string;
-    lastName: string;
-    dateOfBirth: string;
+    fullName: string;
+    dob: string;
     gender: string;
+    phone: string;
   };
   onChange: (field: string, value: string) => void;
 }
@@ -17,59 +26,61 @@ export function PatientBasicInfo({
 }: PatientBasicInfoProps) {
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-medium">Basic Information</h3>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="firstName">First Name *</Label>
-          <Input
-            id="firstName"
-            value={formData.firstName}
-            onChange={(e) => onChange("firstName", e.target.value)}
-            placeholder="John"
-            required
-          />
+      <div className="flex items-center gap-2">
+        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+          <User className="h-4 w-4" />
         </div>
-
-        <div>
-          <Label htmlFor="lastName">Last Name *</Label>
-          <Input
-            id="lastName"
-            value={formData.lastName}
-            onChange={(e) => onChange("lastName", e.target.value)}
-            placeholder="Doe"
-            required
-          />
-        </div>
+        <h3 className="text-lg font-medium">Basic Information</h3>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label htmlFor="dateOfBirth">Date of Birth *</Label>
+          <Label htmlFor="fullName">Full Name *</Label>
           <Input
-            id="dateOfBirth"
-            type="date"
-            value={formData.dateOfBirth}
-            onChange={(e) => onChange("dateOfBirth", e.target.value)}
+            id="fullName"
+            value={formData.fullName}
+            onChange={(e) => onChange("fullName", e.target.value)}
+            placeholder="John Doe"
             required
+          />
+        </div>
+        <div>
+          <Label htmlFor="dob">Date of Birth *</Label>
+          <DatePicker
+            value={formData.dob}
+            onChange={(date) => onChange("dob", date)}
+            placeholder="Select date of birth"
           />
         </div>
 
         <div>
           <Label htmlFor="gender">Gender *</Label>
-          <select
-            id="gender"
+          <Select
             value={formData.gender}
-            onChange={(e) => onChange("gender", e.target.value)}
-            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            required
+            onValueChange={(value) => onChange("gender", value)}
           >
-            <option value="">Select gender</option>
-            <option value="male">Male</option>
-            <option value="female">Female</option>
-            <option value="other">Other</option>
-          </select>
+            <SelectTrigger>
+              <SelectValue placeholder="Select gender" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="male">Male</SelectItem>
+              <SelectItem value="female">Female</SelectItem>
+              <SelectItem value="other">Other</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
+      </div>
+
+      <div>
+        <Label htmlFor="phone">Phone *</Label>
+        <Input
+          id="phone"
+          type="tel"
+          value={formData.phone}
+          onChange={(e) => onChange("phone", e.target.value)}
+          placeholder="09067163987"
+          required
+        />
       </div>
     </div>
   );

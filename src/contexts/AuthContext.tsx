@@ -1,4 +1,10 @@
-import { createContext, type ReactNode, useContext, useState } from "react";
+import {
+  createContext,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useState,
+} from "react";
 import type { User } from "@/lib/permissions";
 
 interface AuthContextType {
@@ -11,20 +17,15 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   // Mock user - in real app, this would come from authentication
-  const [user, setUser] = useState<User | null>({
-    id: "1",
-    name: "Dr. Smith",
-    email: "smith@hospital.com",
-    role: "doctor",
-  });
+  const [user, setUser] = useState<User | null>(null);
 
-  const login = (user: User) => {
+  const login = useCallback((user: User) => {
     setUser(user);
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setUser(null);
-  };
+  }, []);
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>

@@ -1,3 +1,4 @@
+import { Edit, Eye, PlusCircle, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import {
   type AuditEntry,
@@ -9,6 +10,21 @@ interface AuditEntryItemProps {
   entry: AuditEntry;
 }
 
+const getActionIcon = (action: string) => {
+  switch (action) {
+    case "create":
+      return <PlusCircle className="h-3 w-3 mr-1" />;
+    case "update":
+      return <Edit className="h-3 w-3 mr-1" />;
+    case "delete":
+      return <Trash2 className="h-3 w-3 mr-1" />;
+    case "view":
+      return <Eye className="h-3 w-3 mr-1" />;
+    default:
+      return null;
+  }
+};
+
 export function AuditEntryItem({ entry }: AuditEntryItemProps) {
   const formattedDate = new Date(entry.timestamp).toLocaleString();
   const actionText = formatAuditAction(entry);
@@ -19,7 +35,10 @@ export function AuditEntryItem({ entry }: AuditEntryItemProps) {
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <Badge className={`${actionColor} font-medium`}>{actionText}</Badge>
+            <Badge className={`${actionColor} font-medium flex items-center`}>
+              {getActionIcon(entry.action)}
+              {actionText}
+            </Badge>
             <span className="text-sm font-medium text-gray-900">
               {entry.resourceType}
             </span>

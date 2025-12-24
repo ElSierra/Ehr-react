@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/protected-route";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import { Toaster } from "./components/ui/sonner";
 
 // Create a client
 const queryClient = new QueryClient({
@@ -33,6 +34,7 @@ function App() {
           />
         </Routes>
       </BrowserRouter>
+       <Toaster />
     </QueryClientProvider>
   );
 }

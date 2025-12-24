@@ -1,111 +1,146 @@
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  useGetPatientRecords,
+  type Encounter,
+  type Prescription,
+} from "@/lib/queries";
+import { Loader2 } from "lucide-react";
 
 interface PrescriptionDetailsProps {
-  formData: {
-    route: string;
-    duration: string;
-    quantity: string;
-    refills: string;
-    instructions: string;
-    indication: string;
-  };
-  onChange: (field: string, value: string) => void;
+  patientId: string;
 }
 
-export function PrescriptionDetails({
-  formData,
-  onChange,
-}: PrescriptionDetailsProps) {
+interface PrescriptionWithDetails extends Prescription {
+  encounterDate: string;
+  clinicianRole: string;
+  encounterNotes: string;
+}
+
+export function PrescriptionDetails({ patientId }: PrescriptionDetailsProps) {
+  const {
+    data: patientRecords,
+    isLoading,
+    error,
+  } = useGetPatientRecords(patientId);
+
+  const encounters = patientRecords?.data?.encounters || [];
+  const prescriptions = encounters
+    .filter((encounter: Encounter) => encounter.prescription)
+    .map((encounter: Encounter) => ({
+      ...encounter.prescription!,
+      encounterDate: encounter.encounterCreatedAt,
+      clinicianRole: encounter.clinicianRole,
+      encounterNotes: encounter.notes,
+    }));
+
+  if (!patientId) {
+    return (
+      <div className="space-y-4">
+        <h3 className="text-lg font-medium">Patient Prescriptions</h3>
+        <p className="text-sm text-muted-foreground">
+          Select a patient to view their prescriptions
+        </p>
+      </div>
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        <h3 className="text-lg font-medium">Patient Prescriptions</h3>
+        <div className="flex items-center justify-center p-8">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+          <span className="ml-2 text-sm text-muted-foreground">
+            Loading prescriptions...
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-4">
+        <h3 className="text-lg font-medium">Patient Prescriptions</h3>
+        <p className="text-sm text-destructive">
+          Error loading prescriptions. Please try again.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
-      <h3 className="text-lg font-medium">Additional Details</h3>
+      <h3 className="text-lg font-medium">Patient Prescriptions</h3>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="route">Route of Administration *</Label>
-          <select
-            id="route"
-            value={formData.route}
-            onChange={(e) => onChange("route", e.target.value)}
-            className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-            required
-          >
-            <option value="">Select route</option>
-            <option value="oral">Oral</option>
-            <option value="sublingual">Sublingual</option>
-            <option value="topical">Topical</option>
-            <option value="injection">Injection</option>
-            <option value="intravenous">Intravenous</option>
-            <option value="intramuscular">Intramuscular</option>
-            <option value="subcutaneous">Subcutaneous</option>
-            <option value="inhalation">Inhalation</option>
-            <option value="rectal">Rectal</option>
-            <option value="ophthalmic">Ophthalmic (Eye)</option>
-            <option value="otic">Otic (Ear)</option>
-          </select>
+      {prescriptions.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          No prescriptions found for this patient
+        </p>
+      ) : (
+        <div className="grid gap-4">
+          {prescriptions.map(
+            (prescription: PrescriptionWithDetails, index: number) => (
+              <Card key={prescription.prescriptionId || index}>
+                <CardHeader>
+                  <CardTitle className="text-base">
+                    {prescription.drugName}
+                  </CardTitle>
+                  <CardDescription>
+                    Prescribed on{" "}
+                    {new Date(prescription.encounterDate).toLocaleDateString()}{" "}
+                    by {prescription.clinicianRole}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <span className="font-medium">Dosage:</span>{" "}
+                      {prescription.dosage}
+                    </div>
+                    <div>
+                      <span className="font-medium">Frequency:</span>{" "}
+                      {prescription.frequency}
+                    </div>
+                    <div>
+                      <span className="font-medium">Duration:</span>{" "}
+                      {prescription.duration}
+                    </div>
+                    <div>
+                      <span className="font-medium">Prescribed by:</span>{" "}
+                      {prescription.createdByEmail}
+                    </div>
+                  </div>
+                  {prescription.encounterNotes && (
+                    <div className="pt-2 border-t">
+                      <p className="text-xs font-medium text-muted-foreground mb-1">
+                        Encounter Notes:
+                      </p>
+                      <p className="text-sm">{prescription.encounterNotes}</p>
+                    </div>
+                  )}
+                  <div className="pt-2 border-t text-xs text-muted-foreground">
+                    Created: {new Date(prescription.createdAt).toLocaleString()}
+                    {prescription.updatedAt !== prescription.createdAt && (
+                      <>
+                        {" "}
+                        • Updated:{" "}
+                        {new Date(prescription.updatedAt).toLocaleString()}
+                      </>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          )}
         </div>
-
-        <div>
-          <Label htmlFor="duration">Duration *</Label>
-          <Input
-            id="duration"
-            value={formData.duration}
-            onChange={(e) => onChange("duration", e.target.value)}
-            placeholder="e.g., 7 days, 30 days, ongoing"
-            required
-          />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <Label htmlFor="quantity">Quantity *</Label>
-          <Input
-            id="quantity"
-            type="number"
-            value={formData.quantity}
-            onChange={(e) => onChange("quantity", e.target.value)}
-            placeholder="Number of units"
-            required
-          />
-        </div>
-
-        <div>
-          <Label htmlFor="refills">Refills Allowed *</Label>
-          <Input
-            id="refills"
-            type="number"
-            min="0"
-            value={formData.refills}
-            onChange={(e) => onChange("refills", e.target.value)}
-            placeholder="0"
-            required
-          />
-        </div>
-      </div>
-
-      <div>
-        <Label htmlFor="indication">Indication (Reason for Prescription)</Label>
-        <Input
-          id="indication"
-          value={formData.indication}
-          onChange={(e) => onChange("indication", e.target.value)}
-          placeholder="e.g., Hypertension, Type 2 Diabetes, Bacterial infection"
-        />
-      </div>
-
-      <div>
-        <Label htmlFor="instructions">Special Instructions</Label>
-        <Textarea
-          id="instructions"
-          value={formData.instructions}
-          onChange={(e) => onChange("instructions", e.target.value)}
-          placeholder="e.g., Take with food, Avoid alcohol, Take at bedtime..."
-          rows={3}
-        />
-      </div>
+      )}
     </div>
   );
 }
